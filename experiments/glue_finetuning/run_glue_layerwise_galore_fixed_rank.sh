@@ -14,14 +14,15 @@ if [[ ! -f "$TRAIN_SCRIPT" ]]; then
   exit 1
 fi
 
-OUTPUT_ROOT="$PWD/results/Layerwise_GaLore_epoch${NUM_EPOCHS}/$TASK_NAME/$LEARNING_RATE/$SEED"
+OUTPUT_ROOT="/content/drive/MyDrive/CS475/outputs/RankByDepth/FixedRank/$TASK_NAME/$LEARNING_RATE/$SEED"
 mkdir -p "$OUTPUT_ROOT"
 OUTPUT_DIR="$(mktemp -d "$OUTPUT_ROOT/fixed_ranks_XXXXXX")"
+LOG_FILE="$OUTPUT_DIR/training.log"
 WANDB_PROJECT="Layerwise_GaLore_GLUE_epoch${NUM_EPOCHS}_seed${SEED}"
 WANDB_RUN_NAME="Layerwise_epoch${NUM_EPOCHS}_${OUTPUT_DIR##*/}_seed${SEED}"
 
-printf 'Running %s\nRanks for layers 0-11: %s\nOutput: %s\n' \
-  "$WANDB_RUN_NAME" "${LAYER_RANKS[*]}" "$OUTPUT_DIR"
+printf 'Running %s\nRanks for layers 0-11: %s\nOutput: %s\nLog: %s\n' \
+  "$WANDB_RUN_NAME" "${LAYER_RANKS[*]}" "$OUTPUT_DIR" "$LOG_FILE"
 
 python -u "$TRAIN_SCRIPT" \
   --model_name_or_path roberta-base \
@@ -44,4 +45,4 @@ python -u "$TRAIN_SCRIPT" \
   --with_tracking \
   --report_to wandb \
   --wandb_project "$WANDB_PROJECT" \
-  --wandb_run_name "$WANDB_RUN_NAME"
+  --wandb_run_name "$WANDB_RUN_NAME" 2>&1 | tee "$LOG_FILE"
